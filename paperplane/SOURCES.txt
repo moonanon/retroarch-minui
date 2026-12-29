@@ -1,0 +1,13 @@
+RetroArch with the minui menu, for PaperPlane v0.2.0 on H700 handhelds. GPL-3.0-or-later (LICENSE.txt).
+
+Its source:
+- RetroArch v1.22.2, commit 69a4f0ea1e8aaf442ae4858f2e7f2b31a1776576: https://github.com/libretro/RetroArch
+- PaperPlane's patches and build options, packages/retroarch at v0.2.0: https://github.com/PaperPlaneOS/paperplane
+- The menu, its patches and the build script, at the tag of this release: https://github.com/moonanon/retroarch-minui
+
+Fonts:
+- assets/minui/BPreplayBold.ttf: BPreplay Bold by Magenta and George Triantafyllakos, converted to TrueType outlines. SIL Open Font
+  License 1.1 (assets/minui/OFL-BPreplay.txt).
+- assets/xmb/monochrome/font.ttf: M+ 1p by the M+ FONTS PROJECT, from https://github.com/libretro/retroarch-assets. "These fonts are free
+  software. Unlimited permission is granted to use, copy, and distribute them, with or without modification, either commercially or
+  noncommercially. THESE FONTS ARE PROVIDED "AS IS" WITHOUT WARRANTY."

@@ -1,0 +1,3 @@
+#!/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+exec /bin/bash "$(dirname "$0")/retroarch-minui/setup.sh" remove

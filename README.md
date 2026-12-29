@@ -22,26 +22,22 @@ It is RetroArch's own menu, all of it, drawn as plain lists. RetroArch still run
 
 Still a work in progress.
 
-## Building
+## Install
 
-RetroArch's menus are compiled into it, so this can't be installed as a theme. The build script downloads RetroArch 1.22.2, adds the menu
-and builds it in `build/`. You need Linux, git, curl, a C and C++ compiler, and the libraries RetroArch itself needs.
+For H700 handhelds on PaperPlane **v0.2.0**. I've only tried it on the Anbernic RG40XX V.
 
-```sh
-scripts/build.sh
-scripts/run.sh
-```
+1. Download `retroarch-minui.zip` from the [releases page](https://github.com/moonanon/retroarch-minui/releases) and unzip it onto the
+   card your games are on, so its `Roms` folder joins the one already there.
+2. On the device, open **Ports** and run **Install RetroArch MinUI**.
+3. Restart. RetroArch now opens with this menu, in games and from **Settings > Apps > Open RetroArch**.
 
-It keeps its own settings in `build/home`, so the RetroArch you already have isn't touched.
+RetroArch's old menu is still there, under **Settings > Drivers > Menu**. Your games, saves and settings stay as they are.
 
-For an H700 handheld with PaperPlane, you also need Docker and a copy of PaperPlane's repository:
+**To go back**, run **Remove RetroArch MinUI** from Ports and restart. Do that before updating PaperPlane, too.
 
-```sh
-PAPERPLANE_OS=/path/to/paperplane scripts/device-build.sh
-scripts/device-try.sh on root@<address>
-```
+If you also use [MinUI Style](https://github.com/moonanon/paperplane-menu-minui) and remove it, run **Install RetroArch MinUI** again.
 
-The handheld goes back to PaperPlane's own RetroArch when it restarts, or with `off` in place of `on`.
+For anything else, [build it yourself](docs/BUILDING.md).
 
 ## Related
 
