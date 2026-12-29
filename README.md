@@ -20,10 +20,7 @@ It is RetroArch's own menu, all of it, drawn as plain lists. RetroArch still run
 - Works with a gamepad, keyboard, mouse or touchscreen, at any screen size
 - No icons, box art or wallpapers
 
-## Status
-
-This is an early version, and there is no download yet. The whole menu works on desktop Linux. It also runs on the Anbernic RG40XX V with
-[PaperPlane](https://github.com/PaperPlaneOS/paperplane), but it hasn't been tested there with games yet.
+Still a work in progress.
 
 ## Building
 
