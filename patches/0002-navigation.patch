@@ -1,0 +1,50 @@
+diff --git a/menu/cbs/menu_cbs_left.c b/menu/cbs/menu_cbs_left.c
+index afd6de0..fd941c0 100644
+--- a/menu/cbs/menu_cbs_left.c
++++ b/menu/cbs/menu_cbs_left.c
+@@ -246,15 +246,16 @@ static int action_left_scroll(unsigned type, const char *label,
+ static int action_left_mainmenu(unsigned type, const char *label,
+       bool wraparound)
+ {
+-#ifdef HAVE_XMB
++#if defined(HAVE_XMB) || defined(HAVE_MINUI)
+    struct menu_state    *menu_st       = menu_state_get_ptr();
+    const menu_ctx_driver_t *driver_ctx = menu_st->driver_ctx;
+    size_t _len                         = (driver_ctx && driver_ctx->list_get_size) ? driver_ctx->list_get_size(menu_st->userdata, MENU_LIST_PLAIN) : 0;
+    const char *menu_ident              = (driver_ctx && driver_ctx->ident) ? driver_ctx->ident : NULL;
+    /* Tab switching functionality only applies
+-    * to XMB */
++    * to XMB and MinUI */
+    if (  (_len == 1)
+-       && string_is_equal(menu_ident, "xmb"))
++       && (  string_is_equal(menu_ident, "xmb")
++          || string_is_equal(menu_ident, "minui")))
+    {
+       settings_t            *settings  = config_get_ptr();
+       bool menu_nav_wraparound_enable  = settings->bools.menu_navigation_wraparound_enable;
+diff --git a/menu/cbs/menu_cbs_right.c b/menu/cbs/menu_cbs_right.c
+index 775a295..baab9f1 100644
+--- a/menu/cbs/menu_cbs_right.c
++++ b/menu/cbs/menu_cbs_right.c
+@@ -278,7 +278,7 @@ static int audio_mixer_stream_volume_right(unsigned type, const char *label,
+ static int action_right_mainmenu(unsigned type, const char *label,
+       bool wraparound)
+ {
+-#ifdef HAVE_XMB
++#if defined(HAVE_XMB) || defined(HAVE_MINUI)
+    struct menu_state    *menu_st       = menu_state_get_ptr();
+    const menu_ctx_driver_t *driver_ctx = menu_st->driver_ctx;
+    const char *menu_ident              = (driver_ctx && driver_ctx->ident)
+@@ -288,9 +288,10 @@ static int action_right_mainmenu(unsigned type, const char *label,
+       ? driver_ctx->list_get_size(menu_st->userdata, MENU_LIST_PLAIN)
+       : 0;
+    /* Tab switching functionality only applies
+-    * to XMB */
++    * to XMB and MinUI */
+    if (  (_len == 1)
+-       && string_is_equal(menu_ident, "xmb"))
++       && (  string_is_equal(menu_ident, "xmb")
++          || string_is_equal(menu_ident, "minui")))
+    {
+       size_t horiz_size = 0, tabs_size = 0, selection = 0;
+       settings_t            *settings  = config_get_ptr();

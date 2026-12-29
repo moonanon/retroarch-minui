@@ -1,0 +1,70 @@
+diff --git a/Makefile.common b/Makefile.common
+index 57dabf5..cc58961 100644
+--- a/Makefile.common
++++ b/Makefile.common
+@@ -1070,6 +1070,12 @@ ifeq ($(HAVE_MENU), 1)
+       HAVE_MENU_SCREENSAVER = 1
+    endif
+ 
++   ifeq ($(HAVE_MINUI), 1)
++      OBJ += menu/drivers/minui.o
++      DEFINES += -DHAVE_MINUI
++      HAVE_ASSETS = 1
++   endif
++
+    ifeq ($(HAVE_OZONE), 1)
+       OBJ += menu/drivers/ozone.o
+       DEFINES += -DHAVE_OZONE
+diff --git a/griffin/griffin.c b/griffin/griffin.c
+index b4942b3..824bb40 100644
+--- a/griffin/griffin.c
++++ b/griffin/griffin.c
+@@ -1397,6 +1397,10 @@ MENU
+ #include "../menu/drivers/ozone.c"
+ #endif
+ 
++#ifdef HAVE_MINUI
++#include "../menu/drivers/minui.c"
++#endif
++
+ #ifdef HAVE_MATERIALUI
+ #include "../menu/drivers/materialui.c"
+ #endif
+diff --git a/menu/menu_driver.c b/menu/menu_driver.c
+index a4b23c1..16a661c 100644
+--- a/menu/menu_driver.c
++++ b/menu/menu_driver.c
+@@ -337,6 +337,9 @@ const menu_ctx_driver_t *menu_ctx_drivers[] = {
+ #if defined(HAVE_RGUI)
+    &menu_ctx_rgui,
+ #endif
++#if defined(HAVE_MINUI)
++   &menu_ctx_minui,
++#endif
+ #if defined(HAVE_XMB)
+    &menu_ctx_xmb,
+ #endif
+diff --git a/menu/menu_driver.h b/menu/menu_driver.h
+index 21d958b..41f4b17 100644
+--- a/menu/menu_driver.h
++++ b/menu/menu_driver.h
+@@ -756,6 +756,7 @@ extern menu_ctx_driver_t menu_ctx_ozone;
+ extern menu_ctx_driver_t menu_ctx_rgui;
+ extern menu_ctx_driver_t menu_ctx_mui;
+ extern menu_ctx_driver_t menu_ctx_xmb;
++extern menu_ctx_driver_t menu_ctx_minui;
+ 
+ RETRO_END_DECLS
+ 
+diff --git a/qb/config.params.sh b/qb/config.params.sh
+index d1115a7..7935567 100644
+--- a/qb/config.params.sh
++++ b/qb/config.params.sh
+@@ -27,6 +27,7 @@ HAVE_RGUI=auto             # RGUI menu
+ HAVE_MATERIALUI=auto       # MaterialUI menu
+ HAVE_XMB=auto              # XMB menu
+ HAVE_OZONE=auto            # Ozone menu
++HAVE_MINUI=no              # MinUI-style menu
+ HAVE_RUNAHEAD=yes          # Runahead support
+ HAVE_DSOUND=auto           # DirectSound support
+ HAVE_XAUDIO=auto           # XAudio support

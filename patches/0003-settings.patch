@@ -1,0 +1,351 @@
+diff --git a/config.def.h b/config.def.h
+index a2f36da..c93edca 100644
+--- a/config.def.h
++++ b/config.def.h
+@@ -682,7 +682,13 @@
+ #define DEFAULT_OZONE_FONT_SCALE_FACTOR_FOOTER 1.0f
+ #endif
+ 
+-#if defined(HAVE_OZONE) || defined(HAVE_XMB)
++#ifdef HAVE_MINUI
++/* The first of each list in menu/drivers/minui.c */
++#define DEFAULT_MINUI_BACKGROUND 0
++#define DEFAULT_MINUI_ACCENT 0
++#endif
++
++#if defined(HAVE_OZONE) || defined(HAVE_XMB) || defined(HAVE_MINUI)
+ #define DEFAULT_OZONE_TRUNCATE_PLAYLIST_NAME true
+ #define DEFAULT_OZONE_SORT_AFTER_TRUNCATE_PLAYLIST_NAME false
+ #endif
+diff --git a/configuration.c b/configuration.c
+index 0ec2ee4..24958ed 100644
+--- a/configuration.c
++++ b/configuration.c
+@@ -2114,7 +2114,7 @@ static struct config_bool_setting *populate_settings_bool(
+    SETTING_BOOL("ozone_collapse_sidebar",        &settings->bools.ozone_collapse_sidebar, true, DEFAULT_OZONE_COLLAPSE_SIDEBAR, false);
+    SETTING_BOOL("ozone_scroll_content_metadata", &settings->bools.ozone_scroll_content_metadata, true, DEFAULT_OZONE_SCROLL_CONTENT_METADATA, false);
+ #endif
+-#if defined(HAVE_OZONE) || defined(HAVE_XMB)
++#if defined(HAVE_OZONE) || defined(HAVE_XMB) || defined(HAVE_MINUI)
+    SETTING_BOOL("ozone_truncate_playlist_name",            &settings->bools.ozone_truncate_playlist_name, true, DEFAULT_OZONE_TRUNCATE_PLAYLIST_NAME, false);
+    SETTING_BOOL("ozone_sort_after_truncate_playlist_name", &settings->bools.ozone_sort_after_truncate_playlist_name, true, DEFAULT_OZONE_SORT_AFTER_TRUNCATE_PLAYLIST_NAME, false);
+ #endif
+@@ -2442,6 +2442,10 @@ static struct config_uint_setting *populate_settings_uint(
+    SETTING_UINT("rgui_aspect_ratio_lock",        &settings->uints.menu_rgui_aspect_ratio_lock, true, DEFAULT_RGUI_ASPECT_LOCK, false);
+    SETTING_UINT("rgui_particle_effect",          &settings->uints.menu_rgui_particle_effect, true, DEFAULT_RGUI_PARTICLE_EFFECT, false);
+ #endif
++#ifdef HAVE_MINUI
++   SETTING_UINT("minui_background",              &settings->uints.menu_minui_background, true, DEFAULT_MINUI_BACKGROUND, false);
++   SETTING_UINT("minui_accent",                  &settings->uints.menu_minui_accent, true, DEFAULT_MINUI_ACCENT, false);
++#endif
+ #ifdef HAVE_XMB
+    SETTING_UINT("menu_xmb_animation_opening_main_menu",    &settings->uints.menu_xmb_animation_opening_main_menu, true, DEFAULT_XMB_ANIMATION, false);
+    SETTING_UINT("menu_xmb_animation_horizontal_highlight", &settings->uints.menu_xmb_animation_horizontal_highlight, true, DEFAULT_XMB_ANIMATION, false);
+diff --git a/configuration.h b/configuration.h
+index 81b30e8..5f325d0 100644
+--- a/configuration.h
++++ b/configuration.h
+@@ -306,6 +306,8 @@ typedef struct settings
+       unsigned menu_xmb_alpha_factor;
+       unsigned menu_xmb_theme;
+       unsigned menu_xmb_color_theme;
++      unsigned menu_minui_background;
++      unsigned menu_minui_accent;
+       unsigned menu_xmb_thumbnail_scale_factor;
+       unsigned menu_xmb_vertical_fade_factor;
+       unsigned menu_materialui_color_theme;
+diff --git a/intl/msg_hash_lbl.h b/intl/msg_hash_lbl.h
+index d27a77d..8d911b9 100644
+--- a/intl/msg_hash_lbl.h
++++ b/intl/msg_hash_lbl.h
+@@ -4854,6 +4854,14 @@ MSG_HASH(
+    MENU_ENUM_LABEL_XMB_MENU_COLOR_THEME,
+    "xmb_menu_color_theme"
+    )
++MSG_HASH(
++   MENU_ENUM_LABEL_MINUI_BACKGROUND,
++   "minui_background"
++   )
++MSG_HASH(
++   MENU_ENUM_LABEL_MINUI_ACCENT,
++   "minui_accent"
++   )
+ MSG_HASH(
+    MENU_ENUM_LABEL_XMB_RIBBON_ENABLE,
+    "xmb_ribbon_enable"
+diff --git a/intl/msg_hash_us.h b/intl/msg_hash_us.h
+index d63ccc8..70bfc58 100644
+--- a/intl/msg_hash_us.h
++++ b/intl/msg_hash_us.h
+@@ -12253,6 +12253,22 @@ MSG_HASH(
+    MENU_ENUM_SUBLABEL_XMB_MENU_COLOR_THEME,
+    "Select a different background color theme."
+    )
++MSG_HASH(
++   MENU_ENUM_LABEL_VALUE_MINUI_BACKGROUND,
++   "Background Color"
++   )
++MSG_HASH(
++   MENU_ENUM_SUBLABEL_MINUI_BACKGROUND,
++   "The colors of the screen, its panels and its text."
++   )
++MSG_HASH(
++   MENU_ENUM_LABEL_VALUE_MINUI_ACCENT,
++   "Accent Color"
++   )
++MSG_HASH(
++   MENU_ENUM_SUBLABEL_MINUI_ACCENT,
++   "The color behind the selected entry."
++   )
+ MSG_HASH(
+    MENU_ENUM_LABEL_VALUE_XMB_VERTICAL_THUMBNAILS,
+    "Thumbnail Vertical Disposition"
+diff --git a/menu/cbs/menu_cbs_sublabel.c b/menu/cbs/menu_cbs_sublabel.c
+index 57fa8db..8f56c75 100644
+--- a/menu/cbs/menu_cbs_sublabel.c
++++ b/menu/cbs/menu_cbs_sublabel.c
+@@ -972,7 +972,7 @@ DEFAULT_SUBLABEL_MACRO(action_bind_sublabel_ozone_font_scale_factor_sublabel,
+ DEFAULT_SUBLABEL_MACRO(action_bind_sublabel_ozone_font_scale_factor_time,            MENU_ENUM_SUBLABEL_OZONE_FONT_SCALE_FACTOR_TIME)
+ DEFAULT_SUBLABEL_MACRO(action_bind_sublabel_ozone_font_scale_factor_footer,          MENU_ENUM_SUBLABEL_OZONE_FONT_SCALE_FACTOR_FOOTER)
+ #endif
+-#if defined(HAVE_OZONE) || defined(HAVE_XMB)
++#if defined(HAVE_OZONE) || defined(HAVE_XMB) || defined(HAVE_MINUI)
+ DEFAULT_SUBLABEL_MACRO(action_bind_sublabel_ozone_truncate_playlist_name,            MENU_ENUM_SUBLABEL_OZONE_TRUNCATE_PLAYLIST_NAME)
+ DEFAULT_SUBLABEL_MACRO(action_bind_sublabel_ozone_sort_after_truncate_playlist_name, MENU_ENUM_SUBLABEL_OZONE_SORT_AFTER_TRUNCATE_PLAYLIST_NAME)
+ #endif
+@@ -1117,6 +1117,10 @@ DEFAULT_SUBLABEL_MACRO(action_bind_sublabel_menu_xmb_animation_horizontal_higlig
+ DEFAULT_SUBLABEL_MACRO(action_bind_sublabel_menu_xmb_animation_move_up_down,       MENU_ENUM_SUBLABEL_MENU_XMB_ANIMATION_MOVE_UP_DOWN)
+ DEFAULT_SUBLABEL_MACRO(action_bind_sublabel_menu_xmb_animation_opening_main_menu,  MENU_ENUM_SUBLABEL_MENU_XMB_ANIMATION_OPENING_MAIN_MENU)
+ #endif
++#ifdef HAVE_MINUI
++DEFAULT_SUBLABEL_MACRO(action_bind_sublabel_minui_background,                      MENU_ENUM_SUBLABEL_MINUI_BACKGROUND)
++DEFAULT_SUBLABEL_MACRO(action_bind_sublabel_minui_accent,                          MENU_ENUM_SUBLABEL_MINUI_ACCENT)
++#endif
+ DEFAULT_SUBLABEL_MACRO(action_bind_sublabel_menu_color_theme,                      MENU_ENUM_SUBLABEL_MATERIALUI_MENU_COLOR_THEME)
+ #ifdef HAVE_MATERIALUI
+ DEFAULT_SUBLABEL_MACRO(action_bind_sublabel_materialui_menu_transition_animation,     MENU_ENUM_SUBLABEL_MATERIALUI_MENU_TRANSITION_ANIMATION)
+@@ -3262,12 +3266,12 @@ int menu_cbs_init_bind_sublabel(menu_file_list_cbs_t *cbs,
+ #endif
+             break;
+          case MENU_ENUM_LABEL_OZONE_TRUNCATE_PLAYLIST_NAME:
+-#ifdef HAVE_OZONE
++#if defined(HAVE_OZONE) || defined(HAVE_MINUI)
+             BIND_ACTION_SUBLABEL(cbs, action_bind_sublabel_ozone_truncate_playlist_name);
+ #endif
+             break;
+          case MENU_ENUM_LABEL_OZONE_SORT_AFTER_TRUNCATE_PLAYLIST_NAME:
+-#ifdef HAVE_OZONE
++#if defined(HAVE_OZONE) || defined(HAVE_MINUI)
+             BIND_ACTION_SUBLABEL(cbs, action_bind_sublabel_ozone_sort_after_truncate_playlist_name);
+ #endif
+             break;
+@@ -3325,6 +3329,16 @@ int menu_cbs_init_bind_sublabel(menu_file_list_cbs_t *cbs,
+          case MENU_ENUM_LABEL_XMB_MENU_COLOR_THEME:
+             BIND_ACTION_SUBLABEL(cbs, action_bind_sublabel_menu_color_theme);
+             break;
++         case MENU_ENUM_LABEL_MINUI_BACKGROUND:
++#ifdef HAVE_MINUI
++            BIND_ACTION_SUBLABEL(cbs, action_bind_sublabel_minui_background);
++#endif
++            break;
++         case MENU_ENUM_LABEL_MINUI_ACCENT:
++#ifdef HAVE_MINUI
++            BIND_ACTION_SUBLABEL(cbs, action_bind_sublabel_minui_accent);
++#endif
++            break;
+          case MENU_ENUM_LABEL_MATERIALUI_MENU_TRANSITION_ANIMATION:
+ #ifdef HAVE_MATERIALUI
+             BIND_ACTION_SUBLABEL(cbs, action_bind_sublabel_materialui_menu_transition_animation);
+diff --git a/menu/menu_contentless_cores.c b/menu/menu_contentless_cores.c
+index f1b4b24..43159b0 100644
+--- a/menu/menu_contentless_cores.c
++++ b/menu/menu_contentless_cores.c
+@@ -471,7 +471,8 @@ unsigned menu_displaylist_contentless_cores(file_list_t *list,
+       /* Disable icons when using menu drivers without
+        * icon support */
+       contentless_cores_state->icons_enabled =
+-            !string_is_equal(menu_driver_ident(), "rgui");
++               !string_is_equal(menu_driver_ident(), "rgui")
++            && !string_is_equal(menu_driver_ident(), "minui");
+ 
+       contentless_cores_init_info_entries(contentless_cores_state);
+       contentless_cores_load_icons(contentless_cores_state);
+diff --git a/menu/menu_displaylist.c b/menu/menu_displaylist.c
+index f976a49..96abbb1 100644
+--- a/menu/menu_displaylist.c
++++ b/menu/menu_displaylist.c
+@@ -11808,6 +11808,8 @@ unsigned menu_displaylist_build_list(
+                {MENU_ENUM_LABEL_XMB_RIBBON_ENABLE,                            PARSE_ONLY_UINT,   true},
+                {MENU_ENUM_LABEL_XMB_THEME,                                    PARSE_ONLY_UINT,   true},
+                {MENU_ENUM_LABEL_XMB_MENU_COLOR_THEME,                         PARSE_ONLY_UINT,   true},
++               {MENU_ENUM_LABEL_MINUI_BACKGROUND,                             PARSE_ONLY_UINT,   true},
++               {MENU_ENUM_LABEL_MINUI_ACCENT,                                 PARSE_ONLY_UINT,   true},
+                {MENU_ENUM_LABEL_XMB_ALPHA_FACTOR,                             PARSE_ONLY_UINT,   true},
+                {MENU_ENUM_LABEL_MENU_WALLPAPER_OPACITY,                       PARSE_ONLY_FLOAT,  true},
+                {MENU_ENUM_LABEL_MENU_WALLPAPER,                               PARSE_ONLY_PATH ,  true},
+diff --git a/menu/menu_driver.h b/menu/menu_driver.h
+index 41f4b17..a5b7c66 100644
+--- a/menu/menu_driver.h
++++ b/menu/menu_driver.h
+@@ -758,6 +758,12 @@ extern menu_ctx_driver_t menu_ctx_mui;
+ extern menu_ctx_driver_t menu_ctx_xmb;
+ extern menu_ctx_driver_t menu_ctx_minui;
+ 
++#ifdef HAVE_MINUI
++/* The names of the driver's colors, NULL after the last one. */
++const char *minui_background_name(unsigned i);
++const char *minui_accent_name(unsigned i);
++#endif
++
+ RETRO_END_DECLS
+ 
+ #endif
+diff --git a/menu/menu_setting.c b/menu/menu_setting.c
+index 6371398..459933b 100644
+--- a/menu/menu_setting.c
++++ b/menu/menu_setting.c
+@@ -4199,6 +4199,32 @@ static size_t setting_get_string_representation_uint_menu_ticker_type(
+    return 0;
+ }
+ 
++#ifdef HAVE_MINUI
++static size_t setting_get_string_representation_uint_minui_background(
++      rarch_setting_t *setting, char *s, size_t len)
++{
++   const char *name = setting
++         ? minui_background_name(*setting->value.target.unsigned_integer) : NULL;
++   return name ? strlcpy(s, name, len) : 0;
++}
++
++static size_t setting_get_string_representation_uint_minui_accent(
++      rarch_setting_t *setting, char *s, size_t len)
++{
++   const char *name = setting
++         ? minui_accent_name(*setting->value.target.unsigned_integer) : NULL;
++   return name ? strlcpy(s, name, len) : 0;
++}
++
++static unsigned setting_minui_last_color(const char *(*name)(unsigned))
++{
++   unsigned i = 0;
++   while (name(i + 1))
++      i++;
++   return i;
++}
++#endif
++
+ #ifdef HAVE_XMB
+ static size_t setting_get_string_representation_uint_xmb_icon_theme(
+       rarch_setting_t *setting, char *s, size_t len)
+@@ -10090,9 +10116,10 @@ static bool setting_append_list(
+          }
+ #endif
+ 
+-#if defined(HAVE_XMB) || defined(HAVE_OZONE)
++#if defined(HAVE_XMB) || defined(HAVE_OZONE) || defined(HAVE_MINUI)
+          if (     string_is_not_equal(settings->arrays.menu_driver, "xmb")
+-               && string_is_not_equal(settings->arrays.menu_driver, "ozone"))
++               && string_is_not_equal(settings->arrays.menu_driver, "ozone")
++               && string_is_not_equal(settings->arrays.menu_driver, "minui"))
+ #endif
+          {
+             CONFIG_ACTION(
+@@ -18113,6 +18140,7 @@ static bool setting_append_list(
+          START_SUB_GROUP(list, list_info, "State", &group_info, &subgroup_info, parent_group);
+ 
+          if (string_is_not_equal(settings->arrays.menu_driver, "rgui") &&
++             string_is_not_equal(settings->arrays.menu_driver, "minui") &&
+              string_is_not_equal(settings->arrays.menu_driver, "ozone"))
+          {
+             CONFIG_PATH(
+@@ -18146,6 +18174,7 @@ static bool setting_append_list(
+          }
+ 
+          if (string_is_not_equal(settings->arrays.menu_driver, "rgui") &&
++             string_is_not_equal(settings->arrays.menu_driver, "minui") &&
+              string_is_not_equal(settings->arrays.menu_driver, "xmb"))
+          {
+             CONFIG_FLOAT(
+@@ -18888,9 +18917,10 @@ static bool setting_append_list(
+ 
+          START_SUB_GROUP(list, list_info, "Display", &group_info, &subgroup_info, parent_group);
+ 
+-         /* > MaterialUI, XMB and Ozone all support menu scaling */
++         /* > MaterialUI, XMB, Ozone and MinUI all support menu scaling */
+          if (   string_is_equal(settings->arrays.menu_driver, "glui")
+              || string_is_equal(settings->arrays.menu_driver, "xmb")
++             || string_is_equal(settings->arrays.menu_driver, "minui")
+              || string_is_equal(settings->arrays.menu_driver, "ozone"))
+          {
+             CONFIG_FLOAT(
+@@ -19172,6 +19202,46 @@ static bool setting_append_list(
+             menu_settings_list_current_add_range(list, list_info, 0, XMB_THEME_LAST-1, 1, true, true);
+             (*list)[list_info->index - 1].ui_type   = ST_UI_TYPE_UINT_COMBOBOX;
+        }
++#endif
++#ifdef HAVE_MINUI
++         if (string_is_equal(settings->arrays.menu_driver, "minui"))
++         {
++            CONFIG_UINT(
++                  list, list_info,
++                  &settings->uints.menu_minui_background,
++                  MENU_ENUM_LABEL_MINUI_BACKGROUND,
++                  MENU_ENUM_LABEL_VALUE_MINUI_BACKGROUND,
++                  DEFAULT_MINUI_BACKGROUND,
++                  &group_info,
++                  &subgroup_info,
++                  parent_group,
++                  general_write_handler,
++                  general_read_handler);
++            (*list)[list_info->index - 1].action_ok = &setting_action_ok_uint;
++            (*list)[list_info->index - 1].get_string_representation =
++               &setting_get_string_representation_uint_minui_background;
++            menu_settings_list_current_add_range(list, list_info, 0,
++                  setting_minui_last_color(minui_background_name), 1, true, true);
++            (*list)[list_info->index - 1].ui_type   = ST_UI_TYPE_UINT_COMBOBOX;
++
++            CONFIG_UINT(
++                  list, list_info,
++                  &settings->uints.menu_minui_accent,
++                  MENU_ENUM_LABEL_MINUI_ACCENT,
++                  MENU_ENUM_LABEL_VALUE_MINUI_ACCENT,
++                  DEFAULT_MINUI_ACCENT,
++                  &group_info,
++                  &subgroup_info,
++                  parent_group,
++                  general_write_handler,
++                  general_read_handler);
++            (*list)[list_info->index - 1].action_ok = &setting_action_ok_uint;
++            (*list)[list_info->index - 1].get_string_representation =
++               &setting_get_string_representation_uint_minui_accent;
++            menu_settings_list_current_add_range(list, list_info, 0,
++                  setting_minui_last_color(minui_accent_name), 1, true, true);
++            (*list)[list_info->index - 1].ui_type   = ST_UI_TYPE_UINT_COMBOBOX;
++         }
+ #endif
+          if (string_is_equal(settings->arrays.menu_driver, "ozone"))
+          {
+@@ -22267,8 +22337,9 @@ static bool setting_append_list(
+                SD_FLAG_NONE
+             );
+ 
+-#if defined(HAVE_OZONE) || defined(HAVE_XMB)
++#if defined(HAVE_OZONE) || defined(HAVE_XMB) || defined(HAVE_MINUI)
+          if (   string_is_equal(settings->arrays.menu_driver, "ozone")
++             || string_is_equal(settings->arrays.menu_driver, "minui")
+              || string_is_equal(settings->arrays.menu_driver, "xmb"))
+          {
+             CONFIG_BOOL(
+diff --git a/msg_hash.h b/msg_hash.h
+index 25a1423..8024236 100644
+--- a/msg_hash.h
++++ b/msg_hash.h
+@@ -1667,6 +1667,8 @@ enum msg_hash_enums
+    MENU_LABEL(RGUI_MENU_COLOR_THEME),
+    MENU_LABEL(RGUI_MENU_THEME_PRESET),
+    MENU_LABEL(XMB_MENU_COLOR_THEME),
++   MENU_LABEL(MINUI_BACKGROUND),
++   MENU_LABEL(MINUI_ACCENT),
+    MENU_LABEL(OZONE_MENU_COLOR_THEME),
+    MENU_LABEL(OZONE_PADDING_FACTOR),
+    MENU_LABEL(OZONE_HEADER_SEPARATOR),

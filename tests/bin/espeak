@@ -1,0 +1,3 @@
+#!/bin/sh
+# Stands in for espeak in tests/live.py: writes down what RetroArch wants read out, each text ended by a zero byte.
+printf '%s\0' "$3" >>"$SPOKEN"
