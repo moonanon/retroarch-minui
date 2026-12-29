@@ -24,6 +24,22 @@ Still a work in progress.
 
 ## Install
 
+RetroArch's menus are built into it, so each download is a whole RetroArch 1.22.2 with this menu added.
+
+### Linux PC
+
+1. Download `retroarch-minui-linux-x86_64.tar.gz` from the [releases page](https://github.com/moonanon/retroarch-minui/releases) and
+   unpack it anywhere.
+2. Run `retroarch-minui` in the new folder.
+
+The first time, it copies the settings of the RetroArch you already have, Flatpak or not, so your cores, playlists, saves and controls are
+there. Your own RetroArch isn't changed; the two share the same saves and playlists. If you have none, get cores from
+**Online Updater > Core Downloader**. To remove it, delete the folder.
+
+It needs a 64-bit PC and a distribution from about 2022 or later.
+
+### PaperPlane handhelds
+
 For H700 handhelds on PaperPlane **v0.2.0**. I've only tried it on the Anbernic RG40XX V.
 
 1. Download `retroarch-minui.zip` from the [releases page](https://github.com/moonanon/retroarch-minui/releases) and unzip it onto the
@@ -37,7 +53,9 @@ RetroArch's old menu is still there, under **Settings > Drivers > Menu**. Your g
 
 If you also use [MinUI Style](https://github.com/moonanon/paperplane-menu-minui) and remove it, run **Install RetroArch MinUI** again.
 
-For anything else, [build it yourself](docs/BUILDING.md).
+### Anything else
+
+[Build it yourself](docs/BUILDING.md).
 
 ## Related
 

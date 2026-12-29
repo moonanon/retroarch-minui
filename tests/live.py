@@ -3,7 +3,7 @@
 
     tests/live.py [name ...]     all the tests, or the ones named
 
-JOBS sets how many run at once (4). GPU=1 draws with the computer's own graphics driver, not in software.
+JOBS sets how many run at once (4). FULL=linux tests the build for the Linux download instead of `full`. GPU=1 draws with the computer's own graphics driver, not in software.
 
 Nothing appears on the desktop, and your own RetroArch settings are not read. Results are in build/live/<name>/.
 """
@@ -12,6 +12,7 @@ import concurrent.futures, json, os, pathlib, shutil, signal, socket, subprocess
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 BUILD = ROOT / "build"
 LIVE = BUILD / "live"
+FULL = os.environ.get("FULL", "full")
 CORE = LIVE / "green_libretro.so"
 SIZE = 640 * 480 * 3
 BLACK, GREEN, DARK_GREEN = bytes([0, 0, 0]), bytes([0, 255, 0]), bytes([0, 121, 0])
@@ -68,7 +69,7 @@ class RetroArch:
             env.update(LIBGL_ALWAYS_SOFTWARE="1", VK_LOADER_DRIVERS_SELECT="*lvp*")
         env.pop("DISPLAY", None)
         self.log = open(self.dir / "log.txt", "wb")
-        program = [str(BUILD / build / "retroarch")]
+        program = [str(BUILD / (FULL if build == "full" else build) / "retroarch")]
         if battery is not None:
             program = ["bwrap", "--dev-bind", "/", "/", "--bind", str(self.power(battery)), "/sys/class/power_supply", "--", *program]
         self.proc = subprocess.Popen(

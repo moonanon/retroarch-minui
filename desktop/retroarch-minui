@@ -1,0 +1,24 @@
+#!/bin/sh
+# Starts this RetroArch with its own settings, in the settings folder beside this file. The first time, they are copied from the
+# RetroArch you already have, if any, so that your cores, playlists, saves and controls are there. That one is only read.
+here=$(cd "$(dirname "$(readlink -f "$0")")" && pwd) || exit 1
+settings=$here/settings
+mkdir -p "$settings" || exit 1
+if [ ! -f "$settings/retroarch.cfg" ]; then
+	for old in "${XDG_CONFIG_HOME:-$HOME/.config}/retroarch" "$HOME/.var/app/org.libretro.RetroArch/config/retroarch"; do
+		[ -f "$old/retroarch.cfg" ] && break
+		old=
+	done
+	# Flatpak's /app is somewhere else for programs outside it.
+	app=/var/lib/flatpak/app/org.libretro.RetroArch/current/active/files
+	[ -d "$app" ] || app=${XDG_DATA_HOME:-$HOME/.local/share}/flatpak/app/org.libretro.RetroArch/current/active/files
+	{
+		[ -z "$old" ] || grep -vE '^(menu_driver|assets_directory) *=' "$old/retroarch.cfg" | sed "s#= \"/app/#= \"$app/#"
+		echo 'menu_driver = "minui"'
+	} >"$settings/new.cfg" && mv "$settings/new.cfg" "$settings/retroarch.cfg" || exit 1
+	[ -z "$old" ] || echo "Settings copied from $old"
+fi
+# Written at each start, as this folder may have moved.
+printf 'assets_directory = "%s"\n' "$here/assets" >"$settings/assets.cfg"
+[ -d "$settings/config" ] || mkdir "$settings/config"
+XDG_CONFIG_HOME=$settings/config exec "$here/retroarch" --config "$settings/retroarch.cfg" --appendconfig "$settings/assets.cfg" "$@"
